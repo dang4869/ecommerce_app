@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/products/presentation/screens/products_screen.dart';
+
 /// Đường dẫn của các màn hình, gom một chỗ để tránh gõ nhầm chuỗi.
 abstract final class AppRoutes {
   static const products = '/';
@@ -18,7 +20,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) {
     routes: [
       GoRoute(
         path: AppRoutes.products,
-        builder: (context, state) => const _PlaceholderScreen('Sản phẩm'),
+        builder: (context, state) => const ProductsScreen(),
         routes: [
           // Route con: mở chi tiết thì nút back quay về danh sách.
           GoRoute(
@@ -33,7 +35,15 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) {
           ),
           GoRoute(
             path: 'cart',
-            builder: (context, state) => const _PlaceholderScreen('Giỏ hàng'),
+            builder: (context, state) => _PlaceholderScreen(
+              'Giỏ hàng',
+              buttons: [
+                ElevatedButton(
+                  onPressed: () => context.go(AppRoutes.checkout),
+                  child: const Text('Thanh toán'),
+                ),
+              ],
+            ),
             routes: [
               GoRoute(
                 path: 'checkout',
@@ -46,7 +56,21 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) {
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const _PlaceholderScreen('Đăng nhập'),
+        builder: (context, state) => _PlaceholderScreen(
+          'Đăng nhập',
+          buttons: [
+            OutlinedButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.products);
+                }
+              },
+              child: const Text('Quay lại'),
+            ),
+          ],
+        ),
       ),
     ],
     errorBuilder: (context, state) =>
@@ -56,15 +80,27 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) {
 
 /// Màn hình tạm. Thay bằng màn hình thật trong `features/` rồi xóa class này.
 class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(this.title);
+  const _PlaceholderScreen(this.title, {this.buttons = const []});
 
   final String title;
+  final List<Widget> buttons;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('Đang phát triển')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Đang phát triển'),
+            if (buttons.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ...buttons,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

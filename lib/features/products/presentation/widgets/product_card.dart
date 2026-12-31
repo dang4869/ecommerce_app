@@ -1,12 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Định dạng số tiền VNĐ đơn giản (ví dụ: 1490000 -> "1.490.000đ").
+String formatVnd(int amount) {
+  final digits = amount.toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    final fromEnd = digits.length - i;
+    buffer.write(digits[i]);
+    if (fromEnd > 1 && fromEnd % 3 == 1) {
+      buffer.write('.');
+    }
+  }
+  return '${buffer}đ';
+}
+
 /// Dữ liệu hiển thị tạm cho UI trang chủ trước khi nối repository thật.
 class DemoProduct {
   const DemoProduct({
     required this.id,
     required this.name,
     required this.category,
-    required this.priceText,
+    required this.price,
     required this.rating,
     required this.icon,
     required this.tintColor,
@@ -16,11 +30,13 @@ class DemoProduct {
   final int id;
   final String name;
   final String category;
-  final String priceText;
+  final int price;
   final double rating;
   final IconData icon;
   final Color tintColor;
   final int? discountPercent;
+
+  String get priceText => formatVnd(price);
 }
 
 class ProductCard extends StatelessWidget {

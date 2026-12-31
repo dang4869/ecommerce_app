@@ -1,7 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../cart/presentation/cubit/cart_cubit.dart';
+import '../../../cart/presentation/cubit/cart_state.dart';
 import '../widgets/product_card.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -26,7 +29,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 1,
       name: 'Tai nghe Bluetooth Chống Ồn Pro',
       category: 'Điện tử',
-      priceText: '1.490.000đ',
+      price: 1490000,
       rating: 4.9,
       icon: Icons.headphones_rounded,
       tintColor: Colors.deepPurple,
@@ -36,7 +39,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 2,
       name: 'Giày Chạy Bộ Ultra Light',
       category: 'Giày dép',
-      priceText: '1.250.000đ',
+      price: 1250000,
       rating: 4.8,
       icon: Icons.directions_run_rounded,
       tintColor: Colors.teal,
@@ -46,7 +49,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 3,
       name: 'Áo Khoác Bomber Minimal',
       category: 'Thời trang',
-      priceText: '680.000đ',
+      price: 680000,
       rating: 4.7,
       icon: Icons.checkroom_rounded,
       tintColor: Colors.indigo,
@@ -55,7 +58,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 4,
       name: 'Đồng Hồ Thông Minh Fit S2',
       category: 'Phụ kiện',
-      priceText: '2.190.000đ',
+      price: 2190000,
       rating: 4.9,
       icon: Icons.watch_rounded,
       tintColor: Colors.orange,
@@ -65,7 +68,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 5,
       name: 'Bình Giữ Nhiệt Inox 750ml',
       category: 'Gia dụng',
-      priceText: '320.000đ',
+      price: 320000,
       rating: 4.6,
       icon: Icons.local_cafe_rounded,
       tintColor: Colors.brown,
@@ -74,7 +77,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       id: 6,
       name: 'Balo Laptop Chống Nước 15.6"',
       category: 'Phụ kiện',
-      priceText: '590.000đ',
+      price: 590000,
       rating: 4.8,
       icon: Icons.backpack_rounded,
       tintColor: Colors.blueGrey,
@@ -87,7 +90,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   String _selectedCategory = 'Tất cả';
   String _searchQuery = '';
-  int _cartCount = 2;
 
   @override
   void dispose() {
@@ -118,9 +120,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _addToCart(DemoProduct product) {
-    setState(() {
-      _cartCount++;
-    });
+    context.read<CartCubit>().addProduct(product);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -167,14 +167,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ],
               ),
               actions: [
-                IconButton(
-                  tooltip: 'Giỏ hàng',
-                  onPressed: () => context.go(AppRoutes.cart),
-                  icon: Badge.count(
-                    count: _cartCount,
-                    isLabelVisible: _cartCount > 0,
-                    child: const Icon(Icons.shopping_bag_outlined),
-                  ),
+                BlocSelector<CartCubit, CartState, int>(
+                  selector: (state) => state.totalQuantity,
+                  builder: (context, count) {
+                    return IconButton(
+                      tooltip: 'Giỏ hàng',
+                      onPressed: () => context.go(AppRoutes.cart),
+                      icon: Badge.count(
+                        count: count,
+                        isLabelVisible: count > 0,
+                        child: const Icon(Icons.shopping_bag_outlined),
+                      ),
+                    );
+                  },
                 ),
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
